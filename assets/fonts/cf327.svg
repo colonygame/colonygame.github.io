@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN" "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd" >
+<svg xmlns="http://www.w3.org/2000/svg"
+><metadata
+></metadata
+><defs
+><font horiz-adv-x="290"
+><font-face font-family="cf327" units-per-em="1024" ascent="744" descent="-16"
+></font-face
+><missing-glyph horiz-adv-x="512" d="M0 683V0H438V683H0ZM365 610V73H73V610H365Z"
+></missing-glyph
+><glyph unicode=" " horiz-adv-x="512" d=""
+></glyph
+><glyph unicode="C" horiz-adv-x="646" d="M396 474v0q0 84 -15 119q-16 35 -61 35q-28 0 -45 -14Q259 601 251 572q-8 -29 -10 -75q-3 -46 -3 -125q0 -88 3 -138q3 -50 11 -80q9 -30 26 -42q17 -12 47 -12q49 0 64 44q15 44 16 142H585V260q0 -64 -11 -113Q562 99 531 61Q500 24 444 4Q388 -16 302 -16q-88 0 -141 28Q108 40 82 90Q56 140 48 206q-8 66 -8 163q0 88 7 149q7 61 35 113q27 51 84 82q57 31 153 31q128 0 193 -57q65 -56 65 -182V474H396v0Z"
+></glyph
+><glyph unicode="I" d="M62 732v0H251V0H62V732v0Z"
+></glyph
+><glyph unicode="N" horiz-adv-x="650" d="M62 732v0H279L434 257h2V732H612V0H397L231 504h-2V0H62V732v0Z"
+></glyph
+><glyph unicode="O" horiz-adv-x="668" d="M607 364v0q0 -92 -7 -155Q592 146 564 94Q537 42 479 13Q421 -16 324 -16Q232 -16 176 9Q119 35 90 84Q60 132 50 199Q40 266 40 364q0 97 10 164q10 66 40 115q29 50 86 75q56 26 148 26q97 0 155 -29q58 -30 85 -81q28 -52 36 -115q7 -63 7 -155v0ZM238 364v0q0 -82 3 -130q4 -49 12 -78q8 -30 25 -43q17 -13 45 -13q28 0 45 13q17 13 26 43q9 30 12 78q3 48 3 130q0 81 -3 129q-3 48 -12 78q-9 30 -26 43q-17 14 -45 14q-28 0 -45 -14Q261 601 253 572q-8 -30 -12 -78q-3 -49 -3 -130v0Z"
+></glyph
+></font
+></defs
+><g style="font-family: &quot;cf327&quot;; font-size:50;fill:black"
+><text x="20" y="50"
+>!&quot;#$%&amp;&#39;()*+,-./0123456789:;&#229;&lt;&gt;?</text
+><text x="20" y="100"
+>@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\]^_</text
+><text x="20" y="150"
+>` abcdefghijklmnopqrstuvwxyz|{}~</text
+></g
+></svg
+>

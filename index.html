@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+
+	<meta charset="utf-8">
+
+	<title>Colony</title>
+
+	<meta name="mobile-web-app-capable" content="yes">
+
+	
+	<link rel="shortcut icon" type="image/png" href="./favicon.png">
+
+	<script>
+	(function () {
+		var w = window;
+		if (!w.Worker || !w.Blob || !w.URL || !w.Map || !w.requestAnimationFrame) return;
+		var ticker = null;
+		try {
+			var url = URL.createObjectURL(new Blob(["setInterval(function () { postMessage(0); }, 8);"], { type: "text/javascript" }));
+			ticker = new Worker(url);
+		} catch (e) {
+			ticker = null;
+		}
+		if (!ticker) return;
+
+		var nativeRAF = w.requestAnimationFrame.bind(w), nativeCAF = w.cancelAnimationFrame.bind(w);
+		var nativeSetTimeout = w.setTimeout.bind(w), nativeClearTimeout = w.clearTimeout.bind(w);
+
+		var frames = new Map(), frameId = 0, lastFrame = performance.now();
+		w.requestAnimationFrame = function (cb) {
+			var id = ++frameId;
+			var f = { cb: cb, nativeId: 0 };
+			frames.set(id, f);
+			f.nativeId = nativeRAF(function (t) { lastFrame = performance.now(); if (frames.delete(id)) cb(t); });
+			return id;
+		};
+		w.cancelAnimationFrame = function (id) {
+			var f = frames.get(id);
+			if (f) { frames.delete(id); nativeCAF(f.nativeId); }
+		};
+
+		var timers = new Map(), timerId = 0;
+		function schedule(id, t) {
+			nativeClearTimeout(t.nativeId);
+			t.nativeId = nativeSetTimeout(function () { fire(id, performance.now()); }, Math.max(0, t.due - performance.now()));
+		}
+		function fire(id, now) {
+			var t = timers.get(id);
+			if (!t) return;
+			if (now < t.due - 1) { schedule(id, t); return; }
+			if (t.repeat) {
+				t.due += t.delay;
+				if (t.due < now - t.delay) t.due = now;
+				schedule(id, t);
+			} else {
+				timers.delete(id);
+				nativeClearTimeout(t.nativeId);
+			}
+			t.cb.apply(w, t.args);
+		}
+		function add(cb, delay, args, repeat) {
+			if (typeof cb !== "function") cb = new Function(String(cb));
+			delay = Math.max(0, +delay || 0);
+			var id = ++timerId;
+			var t = { cb: cb, args: args, delay: delay, repeat: repeat, due: performance.now() + delay, nativeId: 0 };
+			timers.set(id, t);
+			schedule(id, t);
+			return id;
+		}
+		w.setTimeout = function (cb, delay) { return add(cb, delay, Array.prototype.slice.call(arguments, 2), false); };
+		w.setInterval = function (cb, delay) { return add(cb, delay, Array.prototype.slice.call(arguments, 2), true); };
+		w.clearTimeout = w.clearInterval = function (id) {
+			var t = timers.get(id);
+			if (t) { timers.delete(id); nativeClearTimeout(t.nativeId); }
+		};
+
+		ticker.onmessage = function () {
+			var now = performance.now();
+			if (!document.hidden && now - lastFrame < 250) return;
+			if (frames.size) {
+				var due = [];
+				frames.forEach(function (f) { due.push(f); });
+				frames.clear();
+				lastFrame = now - 250;
+				for (var i = 0; i < due.length; i++) {
+					nativeCAF(due[i].nativeId);
+					try { due[i].cb(now); } catch (e) { console.error(e); }
+				}
+			}
+			timers.forEach(function (t, id) {
+				if (now >= t.due - 1) {
+					try { fire(id, now); } catch (e) { console.error(e); }
+				}
+			});
+		};
+	})();
+	</script>
+
+	
+	<script type="text/javascript" src="./Colony.js"></script>
+
+	<style>
+		html, body { margin: 0; padding: 0; height: 100%; background: #000000; }
+		body { display: flex; }
+		#openfl-content { margin: auto; background: #000000; width: 800px; height: 575px; flex: none; overflow: hidden; }
+		#openfl-content canvas { display: block; }
+		@font-face {
+			font-family: 'cf1';
+			src: url('assets/fonts/cf1.eot?#iefix') format('embedded-opentype'),
+			url('assets/fonts/cf1.woff') format('woff'),
+			url('assets/fonts/cf1.ttf') format('truetype'),
+			url('assets/fonts/cf1.svg#cf1') format('svg');
+			font-weight: normal;
+			font-style: normal;
+		}
+		@font-face {
+			font-family: 'cf100';
+			src: url('assets/fonts/cf100.eot?#iefix') format('embedded-opentype'),
+			url('assets/fonts/cf100.woff') format('woff'),
+			url('assets/fonts/cf100.ttf') format('truetype'),
+			url('assets/fonts/cf100.svg#cf100') format('svg');
+			font-weight: normal;
+			font-style: normal;
+		}
+		@font-face {
+			font-family: 'cf1014';
+			src: url('assets/fonts/cf1014.eot?#iefix') format('embedded-opentype'),
+			url('assets/fonts/cf1014.woff') format('woff'),
+			url('assets/fonts/cf1014.ttf') format('truetype'),
+			url('assets/fonts/cf1014.svg#cf1014') format('svg');
+			font-weight: normal;
+			font-style: normal;
+		}
+		@font-face {
+			font-family: 'cf1018';
+			src: url('assets/fonts/cf1018.eot?#iefix') format('embedded-opentype'),
+			url('assets/fonts/cf1018.woff') format('woff'),
+			url('assets/fonts/cf1018.ttf') format('truetype'),
+			url('assets/fonts/cf1018.svg#cf1018') format('svg');
+			font-weight: normal;
+			font-style: normal;
+		}
+		@font-face {
+			font-family: 'cf104';
+			src: url('assets/fonts/cf104.eot?#iefix') format('embedded-opentype'),
+			url('assets/fonts/cf104.woff') format('woff'),
+			url('assets/fonts/cf104.ttf') format('truetype'),
+			url('assets/fonts/cf104.svg#cf104') format('svg');
+			font-weight: normal;
+			font-style: normal;
+		}
+		@font-face {
+			font-family: 'cf1050';
+			src: url('assets/fonts/cf1050.eot?#iefix') format('embedded-opentype'),
+			url('assets/fonts/cf1050.woff') format('woff'),
+			url('assets/fonts/cf1050.ttf') format('truetype'),
+			url('assets/fonts/cf1050.svg#cf1050') format('svg');
+			font-weight: normal;
+			font-style: normal;
+		}
+		@font-face {
+			font-family: 'cf1076';
+			src: url('assets/fonts/cf1076.eot?#iefix') format('embedded-opentype'),
+			url('assets/fonts/cf1076.woff') format('woff'),
+			url('assets/fonts/cf1076.ttf') format('truetype'),
+			url('assets/fonts/cf1076.svg#cf1076') format('svg');
+			font-weight: normal;
+			font-style: normal;
+		}
+		@font-face {
+			font-family: 'cf1097';
+			src: url('assets/fonts/cf1097.eot?#iefix') format('embedded-opentype'),
+			url('assets/fonts/cf1097.woff') format('woff'),
+			url('assets/fonts/cf1097.ttf') format('truetype'),
+			url('assets/fonts/cf1097.svg#cf1097') format('svg');
+			font-weight: normal;
+			font-style: normal;
+		}
+		@font-face {
+			font-family: 'cf1182';
+			src: url('assets/fonts/cf1182.eot?#iefix') format('embedded-opentype'),
+			url('assets/fonts/cf1182.woff') format('woff'),
+			url('assets/fonts/cf1182.ttf') format('truetype'),
+			url('assets/fonts/cf1182.svg#cf1182') format('svg');
+			font-weight: normal;
+			font-style: normal;
+		}
+		@font-face {
+			font-family: 'cf160';
+			src: url('assets/fonts/cf160.eot?#iefix') format('embedded-opentype'),
+			url('assets/fonts/cf160.woff') format('woff'),
+			url('assets/fonts/cf160.ttf') format('truetype'),
+			url('assets/fonts/cf160.svg#cf160') format('svg');
+			font-weight: normal;
+			font-style: normal;
+		}
+		@font-face {
+			font-family: 'cf2';
+			src: url('assets/fonts/cf2.eot?#iefix') format('embedded-opentype'),
+			url('assets/fonts/cf2.woff') format('woff'),
+			url('assets/fonts/cf2.ttf') format('truetype'),
+			url('assets/fonts/cf2.svg#cf2') format('svg');
+			font-weight: normal;
+			font-style: normal;
+		}
+		@font-face {
+			font-family: 'cf256';
+			src: url('assets/fonts/cf256.eot?#iefix') format('embedded-opentype'),
+			url('assets/fonts/cf256.woff') format('woff'),
+			url('assets/fonts/cf256.ttf') format('truetype'),
+			url('assets/fonts/cf256.svg#cf256') format('svg');
+			font-weight: normal;
+			font-style: normal;
+		}
+		@font-face {
+			font-family: 'cf277';
+			src: url('assets/fonts/cf277.eot?#iefix') format('embedded-opentype'),
+			url('assets/fonts/cf277.woff') format('woff'),
+			url('assets/fonts/cf277.ttf') format('truetype'),
+			url('assets/fonts/cf277.svg#cf277') format('svg');
+			font-weight: normal;
+			font-style: normal;
+		}
+		@font-face {
+			font-family: 'cf297';
+			src: url('assets/fonts/cf297.eot?#iefix') format('embedded-opentype'),
+			url('assets/fonts/cf297.woff') format('woff'),
+			url('assets/fonts/cf297.ttf') format('truetype'),
+			url('assets/fonts/cf297.svg#cf297') format('svg');
+			font-weight: normal;
+			font-style: normal;
+		}
+		@font-face {
+			font-family: 'cf3';
+			src: url('assets/fonts/cf3.eot?#iefix') format('embedded-opentype'),
+			url('assets/fonts/cf3.woff') format('woff'),
+			url('assets/fonts/cf3.ttf') format('truetype'),
+			url('assets/fonts/cf3.svg#cf3') format('svg');
+			font-weight: normal;
+			font-style: normal;
+		}
+		@font-face {
+			font-family: 'cf327';
+			src: url('assets/fonts/cf327.eot?#iefix') format('embedded-opentype'),
+			url('assets/fonts/cf327.woff') format('woff'),
+			url('assets/fonts/cf327.ttf') format('truetype'),
+			url('assets/fonts/cf327.svg#cf327') format('svg');
+			font-weight: normal;
+			font-style: normal;
+		}
+		@font-face {
+			font-family: 'cf839';
+			src: url('assets/fonts/cf839.eot?#iefix') format('embedded-opentype'),
+			url('assets/fonts/cf839.woff') format('woff'),
+			url('assets/fonts/cf839.ttf') format('truetype'),
+			url('assets/fonts/cf839.svg#cf839') format('svg');
+			font-weight: normal;
+			font-style: normal;
+		}
+		@font-face {
+			font-family: 'cf843';
+			src: url('assets/fonts/cf843.eot?#iefix') format('embedded-opentype'),
+			url('assets/fonts/cf843.woff') format('woff'),
+			url('assets/fonts/cf843.ttf') format('truetype'),
+			url('assets/fonts/cf843.svg#cf843') format('svg');
+			font-weight: normal;
+			font-style: normal;
+		}
+		@font-face {
+			font-family: 'cf9';
+			src: url('assets/fonts/cf9.eot?#iefix') format('embedded-opentype'),
+			url('assets/fonts/cf9.woff') format('woff'),
+			url('assets/fonts/cf9.ttf') format('truetype'),
+			url('assets/fonts/cf9.svg#cf9') format('svg');
+			font-weight: normal;
+			font-style: normal;
+		}
+		@font-face {
+			font-family: 'cf950';
+			src: url('assets/fonts/cf950.eot?#iefix') format('embedded-opentype'),
+			url('assets/fonts/cf950.woff') format('woff'),
+			url('assets/fonts/cf950.ttf') format('truetype'),
+			url('assets/fonts/cf950.svg#cf950') format('svg');
+			font-weight: normal;
+			font-style: normal;
+		}
+		@font-face {
+			font-family: 'cf955';
+			src: url('assets/fonts/cf955.eot?#iefix') format('embedded-opentype'),
+			url('assets/fonts/cf955.woff') format('woff'),
+			url('assets/fonts/cf955.ttf') format('truetype'),
+			url('assets/fonts/cf955.svg#cf955') format('svg');
+			font-weight: normal;
+			font-style: normal;
+		}
+		@font-face {
+			font-family: 'cf982';
+			src: url('assets/fonts/cf982.eot?#iefix') format('embedded-opentype'),
+			url('assets/fonts/cf982.woff') format('woff'),
+			url('assets/fonts/cf982.ttf') format('truetype'),
+			url('assets/fonts/cf982.svg#cf982') format('svg');
+			font-weight: normal;
+			font-style: normal;
+		}
+		@font-face {
+			font-family: 'cf983';
+			src: url('assets/fonts/cf983.eot?#iefix') format('embedded-opentype'),
+			url('assets/fonts/cf983.woff') format('woff'),
+			url('assets/fonts/cf983.ttf') format('truetype'),
+			url('assets/fonts/cf983.svg#cf983') format('svg');
+			font-weight: normal;
+			font-style: normal;
+		}
+		@font-face {
+			font-family: 'cf984';
+			src: url('assets/fonts/cf984.eot?#iefix') format('embedded-opentype'),
+			url('assets/fonts/cf984.woff') format('woff'),
+			url('assets/fonts/cf984.ttf') format('truetype'),
+			url('assets/fonts/cf984.svg#cf984') format('svg');
+			font-weight: normal;
+			font-style: normal;
+		}
+		@font-face {
+			font-family: 'cf986';
+			src: url('assets/fonts/cf986.eot?#iefix') format('embedded-opentype'),
+			url('assets/fonts/cf986.woff') format('woff'),
+			url('assets/fonts/cf986.ttf') format('truetype'),
+			url('assets/fonts/cf986.svg#cf986') format('svg');
+			font-weight: normal;
+			font-style: normal;
+		}
+
+	</style>
+
+</head>
+<body>
+
+	<noscript>This webpage makes extensive use of JavaScript. Please enable JavaScript in your web browser to view this page.</noscript>
+
+	<div id="openfl-content"></div>
+
+	<script type="text/javascript">
+		lime.embed ("Colony", "openfl-content", 800, 575, { parameters: {} });
+	</script>
+
+</body>
+</html>
